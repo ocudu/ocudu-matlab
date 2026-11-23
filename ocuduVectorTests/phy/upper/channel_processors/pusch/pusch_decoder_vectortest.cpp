@@ -304,7 +304,6 @@ int main(int argc, char** argv)
     pusch_decoder::configuration dec_cfg = {};
 
     std::size_t cw_offset       = 0;
-    dec_cfg.new_data            = true;
     dec_cfg.nof_ldpc_iterations = nof_ldpc_iterations;
     dec_cfg.use_early_stop      = use_early_stop;
     dec_cfg.last_repetition     = false;
@@ -324,11 +323,12 @@ int main(int argc, char** argv)
       dec_cfg.mod             = cfg.mod;
       dec_cfg.Nref            = cfg.Nref;
       dec_cfg.nof_layers      = cfg.nof_layers;
-      dec_cfg.last_repetition = (i_rv != (nof_rv - 1));
+      dec_cfg.last_repetition = (i_rv == (nof_rv - 1));
 
-      // Reserve buffer.
+      // Reserve buffer. Only the first transmission is new data, the rest combine with the previous ones.
+      bool             new_data = (i_rv == 0);
       unique_rx_buffer buffer =
-          pool->get_pool().reserve({}, trx_buffer_identifier(to_rnti(0), 0), nof_codeblocks, true);
+          pool->get_pool().reserve({}, trx_buffer_identifier(to_rnti(0), 0), nof_codeblocks, new_data);
       report_fatal_error_if_not(buffer, "Could not create Rx buffer.");
 
       // Reset code blocks CRCs.
@@ -365,7 +365,6 @@ int main(int argc, char** argv)
       const pusch_decoder_result& dec_stats = decoder_notifier_spy.get_entries().back();
 
       cw_offset += cws;
-      dec_cfg.new_data = false;
 
       report_fatal_error_if_not(dec_stats.tb_crc_ok, "TB CRC checksum failed for rv={}.", rv_sequence[i_rv]);
       report_fatal_error_if_not(span<uint8_t>(rx_tb) == span<uint8_t>(ref_tb), "TB not decoded correctly.");

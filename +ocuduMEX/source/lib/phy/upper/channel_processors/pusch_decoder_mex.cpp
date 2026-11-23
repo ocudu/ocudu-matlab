@@ -142,7 +142,6 @@ void MexFunction::method_step(ArgumentList outputs, ArgumentList inputs)
   cfg.nof_layers                               = in_seg_cfg["NumLayers"][0];
   cfg.rv                                       = in_seg_cfg["RV"][0];
   cfg.Nref                                     = in_seg_cfg["LimitedBufferSize"][0];
-  cfg.new_data                                 = static_cast<TypedArray<bool>>(inputs[3])[0];
   cfg.use_early_stop                           = true;
   cfg.nof_ldpc_iterations                      = in_seg_cfg["MaximumLDPCIterationCount"][0];
   cfg.last_repetition                          = false;
@@ -168,7 +167,9 @@ void MexFunction::method_step(ArgumentList outputs, ArgumentList inputs)
 
   uint64_t key = static_cast<TypedArray<uint64_t>>(inputs[1])[0];
 
-  unique_rx_buffer    softbuffer = retrieve_softbuffer(key, buf_id, nof_codeblocks, cfg.new_data);
+  // The softbuffer reservation marks the buffer as new data.
+  bool                new_data   = static_cast<TypedArray<bool>>(inputs[3])[0];
+  unique_rx_buffer    softbuffer = retrieve_softbuffer(key, buf_id, nof_codeblocks, new_data);
   TypedArray<uint8_t> out        = factory.createArray<uint8_t>({tbs_bytes.value(), 1});
   span<uint8_t>       rx_tb      = to_span(out);
 
