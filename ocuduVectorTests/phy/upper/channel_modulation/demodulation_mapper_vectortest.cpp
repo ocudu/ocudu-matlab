@@ -8,6 +8,7 @@
 /// symbols are demodulated and the resulting bits (both soft and hard versions) are compared with the expected values,
 /// also provided by test vectors.
 
+#include "compare_sequences.h"
 #include "demodulation_mapper_test_data.h"
 #include "ocudu/ocuduvec/zero.h"
 #include "ocudu/phy/upper/channel_modulation/channel_modulation_factories.h"
@@ -21,16 +22,6 @@ namespace ocudu {
 std::ostream& operator<<(std::ostream& os, const test_case_t& tc)
 {
   return os << fmt::format("{} modulation, {} symbols", to_string(tc.scheme), tc.nsymbols);
-}
-
-std::ostream& operator<<(std::ostream& os, span<const log_likelihood_ratio> data)
-{
-  return os << fmt::format("[{}]", data);
-}
-
-bool operator==(span<const log_likelihood_ratio> left, span<const log_likelihood_ratio> right)
-{
-  return std::equal(left.begin(), left.end(), right.begin(), right.end());
 }
 
 } // namespace ocudu
@@ -102,13 +93,18 @@ TEST_P(DemodulatorFixture, DemodulatorTest)
   std::vector<log_likelihood_ratio> soft_bits(nof_bits);
   demodulator->demodulate_soft(soft_bits, symbols, noise_var, mod);
 
-  ASSERT_EQ(span<const log_likelihood_ratio>(soft_bits_expected), span<const log_likelihood_ratio>(soft_bits))
-      << fmt::format("Soft bits are not sufficiently precise (mod={}).", to_string(test_case.scheme));
+  error_type<std::string> soft_ok = compare_sequences(span<const log_likelihood_ratio>(soft_bits),
+                                                      span<const log_likelihood_ratio>(soft_bits_expected));
+  ASSERT_TRUE(soft_ok.has_value()) << fmt::format("Soft bits are not sufficiently precise (mod={}).\n",
+                                                  to_string(test_case.scheme))
+                                   << soft_ok.error();
 
   std::vector<uint8_t> hard_bits(nof_bits);
   std::transform(
       soft_bits.cbegin(), soft_bits.cend(), hard_bits.begin(), [](log_likelihood_ratio a) { return a.to_hard_bit(); });
-  ASSERT_EQ(span<const uint8_t>(hard_bits), span<const uint8_t>(hard_bits_true)) << "Hard bits do not match.";
+  error_type<std::string> hard_ok =
+      compare_sequences(span<const uint8_t>(hard_bits), span<const uint8_t>(hard_bits_true));
+  ASSERT_TRUE(hard_ok.has_value()) << "Hard bits do not match.\n" << hard_ok.error();
 }
 
 // Check that noise_var equal to zero implies LLR = 0.
@@ -309,7 +305,9 @@ TEST_P(DemodulatorFixture, DemodulatorSymbolZero)
 
   demodulator->demodulate_soft(soft_bits, symbols, noise_var, mod);
 
-  ASSERT_EQ(span<const log_likelihood_ratio>(soft_bits), span<const log_likelihood_ratio>(soft_bits_expected));
+  error_type<std::string> soft_ok = compare_sequences(span<const log_likelihood_ratio>(soft_bits),
+                                                      span<const log_likelihood_ratio>(soft_bits_expected));
+  ASSERT_TRUE(soft_ok.has_value()) << soft_ok.error();
 }
 
 // Check that a NaN symbol doesn't crash the demodulator.

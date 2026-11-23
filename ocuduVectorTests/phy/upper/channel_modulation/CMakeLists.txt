@@ -8,7 +8,9 @@ set_directory_properties(PROPERTIES LABELS "phy")
 
 add_executable(demodulation_mapper_vectortest demodulation_mapper_vectortest.cpp)
 target_link_libraries(demodulation_mapper_vectortest ocudu_channel_modulation ocuduvec ocudulog gtest gtest_main)
-target_include_directories(demodulation_mapper_vectortest PRIVATE ${CMAKE_SOURCE_DIR}/tests/unittests/phy/support)
+target_include_directories(demodulation_mapper_vectortest PRIVATE
+        ${CMAKE_SOURCE_DIR}/tests/unittests/phy/support
+        ${CMAKE_SOURCE_DIR}/tests/test_doubles/utils)
 add_test_vector(demodulation_mapper_vectortest demodulation_mapper_test_data.tar.gz "" "MVP-FUNC-PHY-16-15")
 
 add_executable(modulation_mapper_vectortest modulation_mapper_vectortest.cpp)
