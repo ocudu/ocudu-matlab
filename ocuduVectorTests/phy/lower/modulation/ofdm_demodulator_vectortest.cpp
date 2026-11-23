@@ -84,7 +84,7 @@ TEST_P(ofdm_demodulator_tester, vector)
        i_symbol != nof_symbols;
        ++i_symbol) {
     error_type<std::string> demod_symbols_ok = compare_sequences(
-        grid.get_view(test_case.test_config.port_idx, i_symbol),
+        span<const cbf16_t>(grid.get_view(test_case.test_config.port_idx, i_symbol)),
         expected_demodulated_grid.get_view(test_case.test_config.port_idx, i_symbol),
         [](const cbf16_t& actual, const cbf16_t& expected) { return std::abs(to_cf(actual) - to_cf(expected)); },
         max_abs_symbols_error);

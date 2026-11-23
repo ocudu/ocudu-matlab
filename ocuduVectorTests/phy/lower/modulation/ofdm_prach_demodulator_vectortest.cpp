@@ -136,11 +136,11 @@ TEST_P(ofdm_prach_demodulator_tester, vector)
     for (unsigned i_td_occasion = 0; i_td_occasion != config.nof_td_occasions; ++i_td_occasion) {
       for (unsigned i_fd_occasion = 0; i_fd_occasion != config.nof_fd_occasions; ++i_fd_occasion) {
         for (unsigned i_symbol = 0; i_symbol != nof_symbols; ++i_symbol) {
-          error_type<std::string> demod_symbols_ok =
-              compare_sequences(buffer->get_symbol(i_port, i_td_occasion, i_fd_occasion, i_symbol),
-                                expected_buffer.get_symbol(i_port, i_td_occasion, i_fd_occasion, i_symbol),
-                                compare_symbols,
-                                max_abs_symbols_error);
+          error_type<std::string> demod_symbols_ok = compare_sequences(
+              span<const cbf16_t>(buffer->get_symbol(i_port, i_td_occasion, i_fd_occasion, i_symbol)),
+              span<const cbf16_t>(expected_buffer.get_symbol(i_port, i_td_occasion, i_fd_occasion, i_symbol)),
+              compare_symbols,
+              max_abs_symbols_error);
           ASSERT_TRUE(demod_symbols_ok.has_value()) << fmt::format("i_port={}; i_td_occasion={}; i_fd_occasion={}; "
                                                                    "i_symbol={}; ",
                                                                    i_port,

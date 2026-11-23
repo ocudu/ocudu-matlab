@@ -13,5 +13,5 @@ target_link_libraries(
         ocudulog
         gtest
         gtest_main)
-target_include_directories(channel_equalizer_vectortest PRIVATE ${OCUDU_VECTORTESTS_DIR}/support)
+target_include_directories(channel_equalizer_vectortest PRIVATE ${CMAKE_SOURCE_DIR}/tests/test_doubles/utils)
 add_test_vector(channel_equalizer_vectortest channel_equalizer_test_data.tar.gz "")

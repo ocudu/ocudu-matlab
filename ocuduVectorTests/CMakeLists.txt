@@ -5,8 +5,6 @@
 
 ########################################## CONFIGURATION ###########################################
 
-set(OCUDU_VECTORTESTS_DIR ${CMAKE_CURRENT_SOURCE_DIR})
-
 # Import clang-format and clang-tidy configuration from the OCUDU project (needed by some IDEs since this folder
 # is usually imported as a symbolic link).
 if (NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/.clang-format)
