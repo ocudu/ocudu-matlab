@@ -32,7 +32,7 @@ function ocuduPUCCHAnalyzer(carrier, pucch, extra, rgFilename, rgOffset, rgSize)
         pucch      (1, 1) {mustBeA(pucch, ["nrPUCCH0Config", "nrPUCCH1Config", "nrPUCCH2Config", "nrPUCCH3Config", "nrPUCCH4Config"])}
         extra      (1, 1) struct
         rgFilename (1, :) char {mustBeFile}
-        rgOffset   (1, 1) double {mustBeInteger, mustBePositive}
+        rgOffset   (1, 1) double {mustBeInteger, mustBeNonnegative}
         rgSize     (1, 1) double {mustBeInteger, mustBePositive}
     end
 
