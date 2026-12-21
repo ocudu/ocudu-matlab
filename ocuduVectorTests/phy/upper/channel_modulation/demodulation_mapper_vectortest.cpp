@@ -28,6 +28,11 @@ std::ostream& operator<<(std::ostream& os, const test_case_t& tc)
 
 namespace {
 
+/// \brief Maximum soft-bit rounding error.
+///
+/// MATLAB (double) and OCUDU (single, SIMD) may round differently when a soft bit falls on a quantization boundary.
+constexpr int LLR_MAX_ERROR = 1;
+
 class DemodulatorFixture : public ::testing::TestWithParam<test_case_t>
 {
 protected:
@@ -93,8 +98,11 @@ TEST_P(DemodulatorFixture, DemodulatorTest)
   std::vector<log_likelihood_ratio> soft_bits(nof_bits);
   demodulator->demodulate_soft(soft_bits, symbols, noise_var, mod);
 
-  error_type<std::string> soft_ok = compare_sequences(span<const log_likelihood_ratio>(soft_bits),
-                                                      span<const log_likelihood_ratio>(soft_bits_expected));
+  error_type<std::string> soft_ok = compare_sequences(
+      span<const log_likelihood_ratio>(soft_bits),
+      span<const log_likelihood_ratio>(soft_bits_expected),
+      [](log_likelihood_ratio a, log_likelihood_ratio b) { return std::abs(a.to_int() - b.to_int()); },
+      LLR_MAX_ERROR);
   ASSERT_TRUE(soft_ok.has_value()) << fmt::format("Soft bits are not sufficiently precise (mod={}).\n",
                                                   to_string(test_case.scheme))
                                    << soft_ok.error();
@@ -305,8 +313,11 @@ TEST_P(DemodulatorFixture, DemodulatorSymbolZero)
 
   demodulator->demodulate_soft(soft_bits, symbols, noise_var, mod);
 
-  error_type<std::string> soft_ok = compare_sequences(span<const log_likelihood_ratio>(soft_bits),
-                                                      span<const log_likelihood_ratio>(soft_bits_expected));
+  error_type<std::string> soft_ok = compare_sequences(
+      span<const log_likelihood_ratio>(soft_bits),
+      span<const log_likelihood_ratio>(soft_bits_expected),
+      [](log_likelihood_ratio a, log_likelihood_ratio b) { return std::abs(a.to_int() - b.to_int()); },
+      LLR_MAX_ERROR);
   ASSERT_TRUE(soft_ok.has_value()) << soft_ok.error();
 }
 
