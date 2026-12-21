@@ -362,8 +362,12 @@ classdef ocuduPUSCHDemodulatorUnittest < ocuduTest.ocuduBlockUnittest
                 end
             end
 
+            % Approximate samples as brain floating point 16.
+            rxSymbols = approxbf16(rxSymbols);
+            cePusch = approxbf16(cePusch);
+
             % Equalize.
-            [eqSymbols, eqNoise] = ocuduChannelEqualizer(approxbf16(rxSymbols), approxbf16(cePusch), 'ZF', noiseVar, 1.0);
+            [eqSymbols, eqNoise] = ocuduChannelEqualizer(rxSymbols, cePusch, 'ZF', noiseVar, 1.0);
 
             % Revert transform precoding if it is present.
             if obj.pusch.TransformPrecoding
