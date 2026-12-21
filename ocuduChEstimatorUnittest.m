@@ -185,7 +185,8 @@ classdef ocuduChEstimatorUnittest < ocuduTest.ocuduBlockUnittest
             snrEst = rsrp * nLayers / betaDMRS^2 / noiseEst;
 
             % A few very loose checks, just to ensure we are not completely out of place.
-            if (Configuration.NumPRBs > 2)
+            nPilots = numel(fullConfig.Pilots(:, :, 1));
+            if (nPilots >= 24)
                 chEstIdx = (channelEst ~= 0);
                 isCFOmeaningful = (sum(fullConfig.Hop1.DMRSsymbols) > 1) && (sum(fullConfig.Hop2.DMRSsymbols) > 1);
                 if ((CarrierOffset == 0) || isCFOmeaningful)
